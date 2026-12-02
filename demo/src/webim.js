@@ -1,14 +1,9 @@
-import WebIM from "agora-chat";
+import { ChatClient, ChatManager } from 'agora-chat'
 import { appKey } from './config'
-WebIM.conn = new WebIM.connection({
-    appKey: appKey
+
+const client = ChatClient.init({
+    appKey,
+    managers: [ChatManager],
 })
 
-WebIM.conn.addEventHandler('connection', {
-    onConnected: () => {
-        console.log('login success')
-        alert('login success')
-    },
-})
-
-export { WebIM }
+export { client }

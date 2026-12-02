@@ -1,7 +1,7 @@
 
 import CallKit, { join } from '../../src/index'
 import './index.css';
-import { WebIM } from './webim'
+import { client } from './webim'
 import React, { useState } from 'react';
 import { getLoginToken, getRtctoken } from './api'
 import { appId } from './config'
@@ -9,15 +9,16 @@ import { appId } from './config'
 function App() {
     const [userInfo, setUserInfo] = useState({})
     const [groupCallData, setGroupCallData] = useState({})
+    const [agoraUid, setAgoraUid] = useState('')
     const login = async () => {
-        console.log(userInfo)
-        const { accessToken, agoraUid } = await getLoginToken(userInfo.userId, userInfo.password)
-        WebIM.conn.agoraUid = agoraUid
-        WebIM.conn.open({
-            user: userInfo.userId,
-            agoraToken: accessToken,
+        const { accessToken, agoraUid: nextAgoraUid } = await getLoginToken(userInfo.userId, userInfo.password)
+        setAgoraUid(nextAgoraUid)
+        await client.login({
+            userId: userInfo.userId,
+            token: accessToken,
         })
-        CallKit.init(appId, agoraUid, WebIM.conn)
+        CallKit.init(appId, String(nextAgoraUid), client)
+        alert('login success')
     }
 
     const handleChange = (type) => {
@@ -36,8 +37,8 @@ function App() {
         const type = 1
         const { accessToken } = await getRtctoken({
             channel: channel,
-            agoraId: WebIM.conn.agoraUid,
-            username: WebIM.conn.context.userId
+            agoraId: agoraUid,
+            username: client.getCurrentUserId()
         })
 
         let options = {
@@ -55,13 +56,13 @@ function App() {
         console.log('handleInvite data', data)
         const { accessToken } = await getRtctoken({
             channel: data.channel,
-            agoraId: WebIM.conn.agoraUid,
-            username: WebIM.conn.context.userId
+            agoraId: agoraUid,
+            username: client.getCurrentUserId()
         })
         console.log('receive invite', accessToken, {
             channel: data.channel,
-            agoraId: WebIM.conn.agoraUid,
-            username: WebIM.conn.context.userId
+            agoraId: agoraUid,
+            username: client.getCurrentUserId()
         })
         CallKit.answerCall(true, accessToken)
     }
@@ -71,8 +72,8 @@ function App() {
         const type = 2
         const { accessToken } = await getRtctoken({
             channel: channel,
-            agoraId: WebIM.conn.agoraUid,
-            username: WebIM.conn.context.userId
+            agoraId: agoraUid,
+            username: client.getCurrentUserId()
         })
         console.log('groupCallData', groupCallData)
         let options = {
@@ -152,7 +153,7 @@ function App() {
                 <button onClick={startGroupCall} className="button">startCall</button>
             </div>
 
-            <CallKit agoraUid={WebIM.conn.agoraUid} onInvite={handleInvite} onStateChange={handleCallStateChange}></CallKit>
+            <CallKit agoraUid={agoraUid} onInvite={handleInvite} onStateChange={handleCallStateChange}></CallKit>
         </div>
     );
 }
