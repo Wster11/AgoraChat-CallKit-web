@@ -1,5 +1,5 @@
 import AgoraRTC from 'agora-rtc-sdk-ng';
-import WebIM from 'agora-chat';
+import { assertReadyClient } from './session';
 import store from '../redux';
 import {
 	updateConfr,
@@ -27,7 +27,7 @@ class Manager {
 		this.client = client;
 		this.props = {};
 		this.callId = '';
-		WebIM.rtc = this.rtc = {
+		this.rtc = {
 			client,
 			localAudioTrack: null,
 			localVideoTrack: null,
@@ -35,10 +35,11 @@ class Manager {
 		};
 	}
 
-	init(appId, agoraUid, connection) {
+	init(appId, agoraUid, chatClient) {
+		assertReadyClient(chatClient);
 		this.appId = appId;
 		this.agoraUid = agoraUid;
-		WebIM.conn = connection;
+		this.chatClient = chatClient;
 		addListener();
 	}
 
@@ -111,11 +112,11 @@ class Manager {
 			action: 'invite',
 			channelName: channel,
 			type: callType, //0 1v1 audio，1 1v1 video，2 multi video 3 multi audio
-			callerDevId: WebIM.conn.context.jid.clientResource,
+			callerDevId: this.chatClient.getClientResource(),
 			callId: callId,
 			ts: Date.now(),
 			msgType: 'rtcCallWithAgora',
-			callerIMName: WebIM.conn.context.jid.name,
+			callerIMName: this.chatClient.getCurrentUserId(),
 			// for ios push
 			chatType: callType,
 			em_push_ext: {
@@ -133,10 +134,10 @@ class Manager {
 			channelName: channel,
 			token: null,
 			type: callType,
-			callerDevId: WebIM.conn.context.jid.clientResource,
+			callerDevId: this.chatClient.getClientResource(),
 			callId: callId,
 			calleeIMName: to,
-			callerIMName: WebIM.conn.context.jid.name,
+			callerIMName: this.chatClient.getCurrentUserId(),
 		};
 		this.callId = callId;
 
@@ -144,7 +145,7 @@ class Manager {
 			updateConfr({
 				ext: msgExt,
 				to: to,
-				from: WebIM.conn.context.jid.name,
+				from: this.chatClient.getCurrentUserId(),
 			})
 		);
 		if (state.callStatus < CALLSTATUS.inviting) {
@@ -193,7 +194,7 @@ class Manager {
 			return;
 		}
 		let { confr } = state;
-		const username = WebIM.conn.context.userId;
+		const username = this.chatClient.getCurrentUserId();
 		let uid;
 		try {
 			uid = await client.join(
@@ -269,7 +270,7 @@ class Manager {
 		let hour = 0,
 			minute = 0,
 			second = 0;
-		this.rtc.intervalTimer && clearInterval(WebIM.rtc.intervalTimer);
+		this.rtc.intervalTimer && clearInterval(this.rtc.intervalTimer);
 		let timerId = setInterval(() => {
 			second += 1;
 			if (second === 60) {
@@ -296,7 +297,7 @@ class Manager {
 		const { getState, dispatch } = store;
 		const state = getState();
 		const { confr } = state;
-		if (isCancel && confr.callerIMName == WebIM.conn.context.jid.name) {
+		if (isCancel && confr.callerIMName == this.chatClient.getCurrentUserId()) {
 			if (confr.type == 2 || confr.type == 3) {
 				state.invitedMembers.forEach((member) => {
 					cancelCall(member);
@@ -337,4 +338,4 @@ class Manager {
 
 export const callManager = new Manager();
 
-export { client, WebIM, AgoraRTC };
+export { client, AgoraRTC };
