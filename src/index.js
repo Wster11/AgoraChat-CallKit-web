@@ -6,7 +6,8 @@ import {
 } from 'react-redux';
 import store from './redux';
 import Layout from './layout';
-import { callManager, WebIM, AgoraRTC } from './modules/callManager'
+import { callManager, AgoraRTC } from './modules/callManager'
+import { createCallId } from './modules/session'
 import { sendTextMsg } from './modules/message'
 
 window.callkit_store = store;
@@ -48,7 +49,7 @@ Callkit.startCall = function (options) {
   }
 
   if (options.chatType === 'groupChat' && Array.isArray(options.to)) {
-    const callId = WebIM.conn.getUniqueId().toString();
+    const callId = createCallId();
     const channel = options.channel || Math.uuid(8)
     const params = {
       ...options,
@@ -61,10 +62,10 @@ Callkit.startCall = function (options) {
       callManager.startCall(params)
     })
 
-    sendTextMsg(options.chatType, options.groupId, options.message, { action: 'invite', type: options.callType, msgType: 'rtcCallWithAgora', callId, channelName: channel, callerDevId: WebIM.conn.context.jid.clientResource, ts: Date.now() })
+    sendTextMsg(options.chatType, options.groupId, options.message, { action: 'invite', type: options.callType, msgType: 'rtcCallWithAgora', callId, channelName: channel, callerDevId: callManager.chatClient.getClientResource(), ts: Date.now() })
     return
   }
-  const callId = WebIM.conn.getUniqueId().toString();
+  const callId = createCallId();
   const params = {
     ...options,
     callId,
