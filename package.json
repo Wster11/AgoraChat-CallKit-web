@@ -13,16 +13,18 @@
     "build": "nwb build-react-component --copy-files",
     "clean": "nwb clean-module && nwb clean-demo",
     "prepublishOnly": "npm run build",
-    "start": "nwb serve-react-demo",
+    "start": "NODE_OPTIONS=--openssl-legacy-provider nwb serve-react-demo",
     "test": "nwb test-react",
     "test:coverage": "nwb test-react --coverage",
     "test:watch": "nwb test-react --server"
   },
   "peerDependencies": {
     "react": ">=16.0.0",
-    "react-dom": ">=16.0.0"
+    "react-dom": ">=16.0.0",
+    "agora-chat": "2.0.0"
   },
   "devDependencies": {
+    "agora-chat": "file:../../websdk2/agora-chat-2.0.0.tgz",
     "nwb": "0.25.x",
     "react": "^18.1.0",
     "react-dom": "^18.1.0"
@@ -36,7 +38,6 @@
   ],
   "dependencies": {
     "@reduxjs/toolkit": "^1.8.1",
-    "agora-chat": "^1.0.5",
     "agora-rtc-sdk-ng": "^4.16.0",
     "axios": "^0.27.2",
     "classnames": "^2.3.1",
