@@ -9,7 +9,7 @@ import Button from '../../components/button';
 import { useSelector, useDispatch } from 'react-redux';
 import { updateConfr, setCallStatus, CALLSTATUS, updateJoinedMembers, setUidToUserId } from '../../redux/reducer'
 import { answerCall } from '../message'
-import { WebIM, callManager } from '../callManager'
+import { callManager } from '../callManager'
 import store from '../../redux';
 import { CallkitContext } from '../../index';
 
@@ -86,7 +86,7 @@ function GroupCall(props) {
 	const uid2userids = useSelector(state => state.uid2userId)
 	const userInfo = useSelector(state => state.userInfo)
 	const dispatch = useDispatch();
-	const username = WebIM.conn.context.userId
+	const username = callManager.chatClient.getCurrentUserId()
 	const { groupAvatar } = CallkitProps
 	function getControls() {
 		if (state.confr.type === 3) {
@@ -167,7 +167,7 @@ function GroupCall(props) {
 	callManager.setCallKitProps(CallkitProps)
 
 	async function addListener() {
-		WebIM.rtc.client.on("user-published", async (user, mediaType) => {
+		callManager.rtc.client.on("user-published", async (user, mediaType) => {
 			let state = store.getState()
 			if (state.joinedMembers.length >= MAXUSERS) return;
 			CallkitProps.onStateChange && CallkitProps.onStateChange({
@@ -181,7 +181,7 @@ function GroupCall(props) {
 			} else {
 				user.uid2userid = user.uid
 			}
-			await WebIM.rtc.client.subscribe(user, mediaType);
+			await callManager.rtc.client.subscribe(user, mediaType);
 			let videoElm = ''
 			let joined = {}
 			joined = {
@@ -220,7 +220,7 @@ function GroupCall(props) {
 			}
 		});
 
-		WebIM.rtc.client.on("user-unpublished", (user, mediaType) => {
+		callManager.rtc.client.on("user-unpublished", (user, mediaType) => {
 			let state = store.getState()
 			CallkitProps.onStateChange && CallkitProps.onStateChange({
 				type: "user-unpublished",
@@ -242,7 +242,7 @@ function GroupCall(props) {
 			dispatch(updateJoinedMembers(joinedMembersCp))
 		});
 
-		WebIM.rtc.client.on("user-left", (user, mediaType) => {
+		callManager.rtc.client.on("user-left", (user, mediaType) => {
 			CallkitProps.onStateChange && CallkitProps.onStateChange({
 				type: "user-left",
 				user,
@@ -256,8 +256,8 @@ function GroupCall(props) {
 			dispatch(updateJoinedMembers(joinCurrent))
 		})
 
-		WebIM.rtc.client.enableAudioVolumeIndicator();
-		WebIM.rtc.client.on("volume-indicator", (result) => {
+		callManager.rtc.client.enableAudioVolumeIndicator();
+		callManager.rtc.client.on("volume-indicator", (result) => {
 			let isTalkingCp = [...isTalking]
 			result.forEach((volume, index) => {
 				let userId = uid2userids[volume.uid] // userId - im user id
@@ -278,10 +278,10 @@ function GroupCall(props) {
 	useEffect(() => {
 		addListener()
 		return () => {
-			WebIM.rtc.client.removeAllListeners()
+			callManager.rtc.client.removeAllListeners()
 			dispatch(updateConfr({}))
 			dispatch(setCallStatus(CALLSTATUS.idle))
-			clearTimeout(WebIM.rtc.timer)
+			clearTimeout(callManager.rtc.timer)
 		}
 	}, [])
 
@@ -340,7 +340,7 @@ function GroupCall(props) {
 			type: "accept",
 			callInfo: state.confr
 		})
-		clearTimeout(WebIM.rtc.timer)
+		clearTimeout(callManager.rtc.timer)
 	}
 
 	const refuse = () => {
@@ -355,7 +355,7 @@ function GroupCall(props) {
 		// 	groupId: state.groupId,
 		// 	groupName: state.groupName
 		// })
-		clearTimeout(WebIM.rtc.timer)
+		clearTimeout(callManager.rtc.timer)
 	}
 
 	const swichMic = () => {
@@ -364,7 +364,7 @@ function GroupCall(props) {
 		}
 		setMute((isMute) => !isMute)
 
-		WebIM.rtc.localAudioTrack.setEnabled(isMute)
+		callManager.rtc.localAudioTrack.setEnabled(isMute)
 
 		const joinedMembersCp = [...state.joinedMembers]
 		joinedMembersCp.forEach((item, index) => {
@@ -383,7 +383,7 @@ function GroupCall(props) {
 		}
 		setCamera((isCloseCamera) => !isCloseCamera)
 		let status = isCloseCamera ? true : false
-		WebIM.rtc.localVideoTrack.setEnabled && WebIM.rtc.localVideoTrack.setEnabled(status)
+		callManager.rtc.localVideoTrack.setEnabled && callManager.rtc.localVideoTrack.setEnabled(status)
 
 		const joinedMembersCp = [...state.joinedMembers]
 		joinedMembersCp.forEach((item, index) => {

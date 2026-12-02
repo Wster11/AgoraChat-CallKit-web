@@ -6,7 +6,7 @@ import React, { useEffect, useContext } from 'react';
 import Draggable, { DraggableCore } from 'react-draggable';
 import { useSelector, useDispatch } from 'react-redux';
 import { changeWinSize, CALLSTATUS } from '../../redux/reducer'
-import { WebIM } from '../callManager'
+import { callManager } from '../callManager'
 import { CallkitContext } from '../../index'
 function MiniWindow(props) {
 	const { className } = props;
@@ -37,10 +37,10 @@ function MiniWindow(props) {
 	useEffect(() => {
 		if (confr.type !== 1) return
 		if (state.windowSize === 'mini') {
-			WebIM.rtc.remoteVideoTrack && WebIM.rtc.remoteVideoTrack.play('mini-player')
+			callManager.rtc.remoteVideoTrack && callManager.rtc.remoteVideoTrack.play('mini-player')
 		}
 		return () => {
-			WebIM.rtc.remoteVideoTrack && WebIM.rtc.remoteVideoTrack.play('remote-player')
+			callManager.rtc.remoteVideoTrack && callManager.rtc.remoteVideoTrack.play('remote-player')
 		}
 	}, [state.windowSize])
 

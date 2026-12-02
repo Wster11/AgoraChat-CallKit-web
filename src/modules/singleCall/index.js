@@ -5,7 +5,7 @@ import './index.css';
 import head from '../../assets/images/head.png';
 import { useEffect, useState } from 'react';
 import React, { useContext } from 'react';
-import { WebIM, callManager } from '../callManager'
+import { callManager } from '../callManager'
 import { useSelector, useDispatch } from 'react-redux';
 import { setCallStatus, CALLSTATUS, updateJoinedMembers, updateConfr } from '../../redux/reducer'
 import { answerCall } from '../message'
@@ -110,14 +110,14 @@ function SingleCall(props) {
 				joined.video = true
 				dispatch(updateJoinedMembers(joined))
 				remoteVideoTrack.play('remote-player');
-				WebIM.rtc.remoteVideoTrack = remoteVideoTrack;
+				callManager.rtc.remoteVideoTrack = remoteVideoTrack;
 			}
 
 			if (mediaType === "audio") {
 				const remoteAudioTrack = user.audioTrack;
 				joined.audio = true
 				dispatch(updateJoinedMembers(joined))
-				WebIM.rtc.other = user
+				callManager.rtc.other = user
 				remoteAudioTrack.play();
 			}
 			setTargetCamera(false)
@@ -145,10 +145,10 @@ function SingleCall(props) {
 	useEffect(() => {
 		addListener()
 		return () => {
-			WebIM.rtc.client.removeAllListeners()
+			callManager.rtc.client.removeAllListeners()
 			dispatch(updateConfr({}))
 			dispatch(setCallStatus(CALLSTATUS.idle))
-			clearTimeout(WebIM.rtc.timer)
+			clearTimeout(callManager.rtc.timer)
 		}
 	}, [])
 
@@ -176,7 +176,7 @@ function SingleCall(props) {
 			type: "accept",
 			callInfo: state.confr
 		})
-		clearTimeout(WebIM.rtc.timer)
+		clearTimeout(callManager.rtc.timer)
 	}
 
 	const refuse = () => {
@@ -191,7 +191,7 @@ function SingleCall(props) {
 		// 	groupId: state.groupId,
 		// 	groupName: state.groupName
 		// })
-		clearTimeout(WebIM.rtc.timer)
+		clearTimeout(callManager.rtc.timer)
 	}
 
 	const swichMic = () => {
@@ -199,7 +199,7 @@ function SingleCall(props) {
 			return console.warn('not joined the call yet')
 		}
 		setMute((isMute) => !isMute)
-		WebIM.rtc.localAudioTrack.setEnabled(isMute)
+		callManager.rtc.localAudioTrack.setEnabled(isMute)
 	}
 
 	const swichCamera = () => {
@@ -208,7 +208,7 @@ function SingleCall(props) {
 		}
 		setCamera((isCloseCamera) => !isCloseCamera)
 		let status = isCloseCamera ? true : false
-		WebIM.rtc.localVideoTrack.setEnabled && WebIM.rtc.localVideoTrack.setEnabled(status)
+		callManager.rtc.localVideoTrack.setEnabled && callManager.rtc.localVideoTrack.setEnabled(status)
 	}
 
 	function getControls() {
@@ -292,7 +292,7 @@ function SingleCall(props) {
 	let callType = state.confr.type === 0 ? 'Audio Call' : 'Video Call'
 
 	let { callerIMName, calleeIMName } = state.confr
-	let myName = WebIM.conn.context.jid.name;
+	let myName = callManager.chatClient.getCurrentUserId();
 
 	let targetUserId = callerIMName == myName ? calleeIMName : callerIMName;
 	let targetUserName = targetUserId
@@ -300,7 +300,7 @@ function SingleCall(props) {
 		targetUserName = uid2userids[targetUserId]
 	}
 	targetUserName = userInfo[targetUserName] ? userInfo[targetUserName].nickname : targetUserName
-	let myUserName = userInfo[WebIM.conn.user] ? userInfo[WebIM.conn.user].nickname : WebIM.conn.user
+	let myUserName = userInfo[callManager.chatClient.getCurrentUserId()] ? userInfo[callManager.chatClient.getCurrentUserId()].nickname : callManager.chatClient.getCurrentUserId()
 	if (state.callStatus > CALLSTATUS.answerCall && state.confr.type === 0) {
 		callType = state.callDuration
 	}
@@ -310,7 +310,7 @@ function SingleCall(props) {
 	} else {
 		avatarToShow = typeof contactAvatar == 'object' ? contactAvatar : <Avatar src={contactAvatar || head} alt="avatar img" style={{ zIndex: 9 }}></Avatar>
 	}
-	const myAvatar = <Avatar src={userInfo[WebIM.conn.user]?.avatarUrl || head} alt="avatar img" style={{ zIndex: 9 }}></Avatar>
+	const myAvatar = <Avatar src={userInfo[callManager.chatClient.getCurrentUserId()]?.avatarUrl || head} alt="avatar img" style={{ zIndex: 9 }}></Avatar>
 	return (
 		<div style={style} className="callkit-singleCall-container">
 			{showAvatar && <>
