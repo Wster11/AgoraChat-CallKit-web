@@ -1,4 +1,17 @@
 import { createSlice } from '@reduxjs/toolkit';
+
+function readGroupExt(value) {
+	if (typeof value === 'string') {
+		try {
+			value = JSON.parse(value)
+		} catch (error) {
+			return undefined
+		}
+	}
+	if (!value || typeof value !== 'object') return undefined
+	return value
+}
+
 export const CALLSTATUS = {
 	idle: 0,
 	inviting: 1,
@@ -72,9 +85,22 @@ export const counterSlice = createSlice({
 			if (confrInfo.callerIMName) {
 				confr.callerIMName = confrInfo.callerIMName
 			}
-			if (confrInfo.ext) {
-				groupId = confrInfo.ext.groupId
-				gName = confrInfo.ext.groupName
+			const nestedGroup = readGroupExt(confrInfo.ext)
+			if (nestedGroup) {
+				groupId = nestedGroup.groupId
+				gName = nestedGroup.groupName
+			}
+			if (!groupId && confrInfo.groupId) {
+				groupId = confrInfo.groupId
+				gName = gName || confrInfo.groupName
+			}
+			const sameGroupCall =
+				(confrInfo.type === 2 || confrInfo.type === 3) &&
+				confrInfo.callId &&
+				confrInfo.callId === state.confr.callId
+			if (!groupId && sameGroupCall && state.groupId) {
+				groupId = state.groupId
+				gName = gName || state.groupName
 			}
 			state.groupName = gName
 			state.groupId = groupId

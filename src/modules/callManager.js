@@ -141,6 +141,21 @@ class Manager {
 		};
 		this.callId = callId;
 
+		if (callType === 2 || callType === 3) {
+			confInfo.groupId = groupId;
+			confInfo.groupName = groupName;
+			confInfo.ext = {
+				groupId: groupId,
+				groupName: groupName,
+			};
+			msgExt.groupId = groupId;
+			msgExt.groupName = groupName;
+			msgExt.ext = {
+				groupId: groupId,
+				groupName: groupName,
+			};
+		}
+
 		dispatch(
 			updateConfr({
 				ext: msgExt,
@@ -153,14 +168,6 @@ class Manager {
 		}
 
 		if (callType === 2 || callType === 3) {
-			confInfo.ext = {
-				groupId: groupId,
-				groupName: groupName,
-			};
-			msgExt.ext = {
-				groupId: groupId,
-				groupName: groupName,
-			};
 			let invitedMembers = state.invitedMembers;
 			if (!invitedMembers.includes(to)) {
 				dispatch(updateInvitedMembers([...invitedMembers, to]));
