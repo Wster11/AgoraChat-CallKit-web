@@ -90,7 +90,7 @@ class Manager {
 		let {
 			callId,
 			channel,
-			chatType,
+			conversationType,
 			callType,
 			to,
 			message,
@@ -166,7 +166,7 @@ class Manager {
 				dispatch(updateInvitedMembers([...invitedMembers, to]));
 			}
 		}
-		if (chatType === 'groupChat') {
+		if (conversationType === 'groupChat') {
 			// confInfo.ext = {
 			// 	groupId: groupId,
 			// 	groupName: groupName
@@ -177,10 +177,10 @@ class Manager {
 			// }
 			// let invitedMembers = state.invitedMembers
 			// dispatch(updateInvitedMembers([...invitedMembers, to]))
-			// // sendCMDMsg(chatType, to, message, confInfo)
-			// sendTextMsg(chatType, to, message, confInfo);
+			// // sendCMDMsg(conversationType, to, message, confInfo)
+			// sendTextMsg(conversationType, to, message, confInfo);
 		} else {
-			sendTextMsg(chatType, to, message, confInfo);
+			sendTextMsg(conversationType, to, message, confInfo);
 		}
 	}
 

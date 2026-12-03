@@ -36,6 +36,7 @@ Callkit.init = (appId, uid, conn) => {
 }
 
 Callkit.startCall = function (options) {
+  const conversationType = options.conversationType
   if (typeof options.to !== 'string' && !(options.to instanceof Array)) {
     throw new Error(`invalid parameter options.to: ${options.to}`)
   } else if (typeof options.channel !== 'string') {
@@ -44,30 +45,32 @@ Callkit.startCall = function (options) {
     throw new Error(`invalid parameter options.accessToken: ${options.accessToken}`)
   } else if (![0, 1, 2, 3].includes(options.callType)) {
     throw new Error(`invalid parameter options.callType: ${options.callType}`)
-  } else if (options.chatType === 'groupChat' && !options.groupId) {
+  } else if (conversationType === 'groupChat' && !options.groupId) {
     throw new Error(`The groupId is required`)
   }
 
-  if (options.chatType === 'groupChat' && Array.isArray(options.to)) {
+  if (conversationType === 'groupChat' && Array.isArray(options.to)) {
     const callId = createCallId();
     const channel = options.channel || Math.uuid(8)
     const params = {
       ...options,
+      conversationType,
       callId,
       channel
     }
     options.to.forEach((userId) => {
       params.to = userId
-      params.chatType = 'singleChat'
+      params.conversationType = 'singleChat'
       callManager.startCall(params)
     })
 
-    sendTextMsg(options.chatType, options.groupId, options.message, { action: 'invite', type: options.callType, msgType: 'rtcCallWithAgora', callId, channelName: channel, callerDevId: callManager.chatClient.getClientResource(), ts: Date.now() })
+    sendTextMsg(conversationType, options.groupId, options.message, { action: 'invite', type: options.callType, msgType: 'rtcCallWithAgora', callId, channelName: channel, callerDevId: callManager.chatClient.getClientResource(), ts: Date.now() })
     return
   }
   const callId = createCallId();
   const params = {
     ...options,
+    conversationType,
     callId,
   }
   callManager.startCall(params)

@@ -43,7 +43,7 @@ function App() {
 
         let options = {
             callType: type,
-            chatType: 'singleChat',
+            conversationType: 'singleChat',
             to: userInfo.targetId,
             message: `invite you to video call`,
             accessToken,
@@ -78,7 +78,7 @@ function App() {
         console.log('groupCallData', groupCallData)
         let options = {
             callType: 2,
-            chatType: 'groupChat',
+            conversationType: 'groupChat',
             to: groupCallData.usersId.split(','),
             // agoraUid: agoraUid,
             message: `Start video call`,

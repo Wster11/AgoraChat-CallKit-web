@@ -28,9 +28,9 @@ function deliver(createMessage) {
     }
 }
 
-export const sendTextMsg = (chatType, to, message, ext) => {
+export const sendTextMsg = (conversationType, to, message, ext) => {
     const pending = deliver(() => chatClient().chatManager.createTextMessage(
-        textSignalParams(chatType, to, message, ext)
+        textSignalParams(conversationType, to, message, ext)
     ))
 
     if (ext.type === 0 || ext.type === 1) {
@@ -45,7 +45,7 @@ export const sendTextMsg = (chatType, to, message, ext) => {
     return pending
 }
 
-export const sendCMDMsg = (chatType, to, message, ext) => {
+export const sendCMDMsg = (conversationType, to, message, ext) => {
     const { dispatch } = store
     deliver(() => chatClient().chatManager.createCmdMessage(cmdSignalParams(to, ext))).then((sent) => {
         if (!sent) return

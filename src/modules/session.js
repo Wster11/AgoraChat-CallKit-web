@@ -22,10 +22,10 @@ function isMessageFromCurrentUser(from, userId) {
   return from === userId || (typeof from === 'string' && from.startsWith(`${userId}/`))
 }
 
-function textSignalParams(chatType, to, content, ext) {
+function textSignalParams(conversationType, to, content, ext) {
   return {
     conversationId: to,
-    conversationType: chatType,
+    conversationType,
     content,
     ext,
   }
