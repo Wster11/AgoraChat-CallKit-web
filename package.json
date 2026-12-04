@@ -1,6 +1,6 @@
 {
   "name": "chat-callkit",
-  "version": "1.0.1",
+  "version": "2.0.0",
   "description": "callkit React component",
   "main": "lib/index.js",
   "module": "es/index.js",
